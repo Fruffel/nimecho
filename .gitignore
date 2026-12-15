@@ -1,0 +1,5 @@
+NimEcho.exe
+dist/
+nimcache/
+*.o
+*.pdb

@@ -1,0 +1,10 @@
+[tools]
+"http:nim" = { version = "2.2.16", url = "https://nim-lang.org/download/nim-{{ version }}_x64.zip", bin_path = "nim-2.2.16/bin" }
+
+[tasks.build]
+description = "Build release NimEcho.exe (Windows x64 Win32 tray GUI)"
+run = "nim c -d:release --app:gui --passL:-Wl,--subsystem,windows -o:NimEcho.exe src/nimecho.nim"
+
+[tasks.build-all]
+description = "Cross-compile all release binaries locally into dist/ (Windows x64, macOS arm64, Linux x64, Linux arm64)"
+run = "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-all.ps1"
