@@ -1,7 +1,6 @@
 import std/[atomics, locks, os, strformat, strutils, times]
 
-const headerPath = currentSourcePath().parentDir() / "wasapi_com.h"
-{.pragma: wasapiH, header: headerPath.}
+{.pragma: wasapiH, header: "wasapi_com.h".}
 {.passL: "-lole32 -lwinmm -lavrt".}
 
 proc am_co_init(): cint {.importc, wasapiH.}

@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Nim-2.2.16-FFE953?style=flat-square&logo=nim&logoColor=181a20" alt="Nim 2.2.16" />
   <img src="https://img.shields.io/badge/Windows-x64%20Tray%20App-2ecc71?style=flat-square" alt="Windows x64" />
   <img src="https://img.shields.io/badge/macOS-Apple%20Silicon-f1c40f?style=flat-square" alt="macOS ARM64" />
-  <img src="https://img.shields.io/badge/Linux-x86__64%20%7C%20ARM64-38bdf8?style=flat-square" alt="Linux x64 & ARM64" />
+  <img src="https://img.shields.io/badge/Linux-x86__64%20%7C%20ARM64%20Tray%20App-38bdf8?style=flat-square" alt="Linux x64 & ARM64" />
   <img src="https://img.shields.io/badge/Contributions-PRs%20Only-a855f7?style=flat-square" alt="PRs Only" />
   <img src="https://img.shields.io/badge/License-MIT-94a3b8?style=flat-square" alt="MIT License" />
 </p>
@@ -49,14 +49,32 @@ Select **one** main device in your OS, check **1 or more** targets to mirror to,
 
 ## Download & Quickstart
 
-Grab the latest pre-built binary from [**GitHub Releases**](https://github.com/Fruffel/nimecho/releases/latest):
+### One-line Install
+
+**Windows (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/Fruffel/nimecho/main/install.ps1 | iex
+```
+
+**Linux & macOS:**
+```bash
+curl -fsSL https://raw.githubusercontent.com/Fruffel/nimecho/main/install.sh | sh
+```
+> On Linux, pass `--autostart` to also enable and start the background `systemd` user service:
+> ```bash
+> curl -fsSL https://raw.githubusercontent.com/Fruffel/nimecho/main/install.sh | sh -s -- --autostart
+> ```
+
+### Manual Download
+
+Or grab the latest pre-built binary from [**GitHub Releases**](https://github.com/Fruffel/nimecho/releases/latest):
 
 | Platform | Binary | Audio Engine |
 | :--- | :--- | :--- |
 | **Windows (x64)** | `nimecho-windows-x64.exe` | Native WASAPI Loopback + Win32 System Tray |
 | **macOS (Apple Silicon)** | `nimecho-macos-arm64` | Native CoreAudio Stacked Multi-Output |
-| **Linux (x86_64)** | `nimecho-linux-x64` | Static musl + PipeWire / PulseAudio (`pactl`) |
-| **Linux (ARM64)** | `nimecho-linux-arm64` | Static musl + PipeWire / PulseAudio (`pactl`) |
+| **Linux (x86_64)** | `nimecho-linux-x64` | Static musl + PipeWire / PulseAudio (`pactl`) + Native D-Bus System Tray |
+| **Linux (ARM64)** | `nimecho-linux-arm64` | Static musl + PipeWire / PulseAudio (`pactl`) + Native D-Bus System Tray |
 
 ### Windows
 
@@ -85,14 +103,22 @@ NimEcho creates a live CoreAudio **`NimEcho Multi-Output`** device with your mai
 
 ### Linux (x86_64 & ARM64)
 
-Works on **PipeWire** (`pipewire-pulse`) and **PulseAudio**:
+Works on **PipeWire** (`pipewire-pulse`) and **PulseAudio**, with a built-in, zero-dependency **StatusNotifierItem (SNI) + D-Bus menu** system tray icon (works in Omarchy / Quickshell, KDE Plasma, Waybar, GNOME AppIndicator, XFCE, and more):
 
 ```bash
 chmod +x nimecho-linux-x64   # or nimecho-linux-arm64
-./nimecho-linux-x64 --pick
+./nimecho-linux-x64          # starts with system tray icon (or pass --pick)
 ```
 
-NimEcho attaches real-time `module-loopback` streams from your main output's `.monitor` to each target sink and cleans them up automatically on `Ctrl+C`.
+- **Right-click** the tray icon to pick **Main Output (Source)**, check 1 or more **Mirror To (Targets)**, reconnect devices, or toggle **Start at Login** (`systemd --user` / XDG autostart).
+- **Left-click** the tray icon to pause/resume mirroring.
+  - 🟢 **Green**: Active mirroring
+  - ⚪ **Gray**: Paused (or no targets checked)
+  - 🟠 **Amber**: Waiting for a device to wake up / reconnect
+- NimEcho attaches real-time `module-loopback` streams from your main output's `.monitor` to each target sink, automatically reconnects when USB/wireless audio devices come back, and cleans up loopbacks on `Ctrl+C`, `SIGTERM`, or **Exit**.
+- Pass `--no-tray` to run headless in CLI-only mode.
+
+Config lives at `~/.config/nimecho/config.json`.
 
 ---
 
@@ -104,8 +130,9 @@ NimEcho attaches real-time `module-loopback` streams from your main output's `.m
 --source:"<name>"     Set main output device (full name or substring)
 --target:"<name>"     Add a mirror target device (repeatable for multiple targets)
 --latency:<ms>        Loopback latency in ms (Linux, default: 15)
---enable-autostart    Add NimEcho to Windows login startup (Windows)
---disable-autostart   Remove NimEcho from Windows login startup (Windows)
+--no-tray              Run headless without a system tray icon (Linux)
+--enable-autostart    Add NimEcho to login startup (Windows / Linux)
+--disable-autostart   Remove NimEcho from login startup (Windows / Linux)
 --smoke-test          Run a 2.5s live WASAPI check and exit (Windows)
 --version             Print version
 ```

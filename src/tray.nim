@@ -1,7 +1,6 @@
 import std/os
 
-const headerPath = currentSourcePath().parentDir() / "tray_win32.h"
-{.pragma: trayH, header: headerPath.}
+{.pragma: trayH, header: "tray_win32.h".}
 {.passL: "-luser32 -lgdi32 -lshell32 -ladvapi32".}
 
 const
