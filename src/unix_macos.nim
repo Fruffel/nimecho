@@ -1,6 +1,6 @@
 import std/[dynlib, json, os, strformat, strutils]
 
-const AppVersion* = "0.1.0"
+const AppVersion* = "0.2.0"
 
 type
   AudioObjectID = uint32
